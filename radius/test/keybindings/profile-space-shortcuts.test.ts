@@ -9,6 +9,7 @@ import type { BrowserShellProfileRecord } from '../../src/shared/profiles/contra
 import type { BrowserShortcutDispatchOptions } from '../../src/main/lib/browser-shortcuts'
 import { createProfileSpaceShortcutHandlers } from '../../src/main/features/profiles/window-manager/profile-space-shortcuts'
 import { ProfileSpacesController } from '../../src/main/features/profiles/window-manager/profile-spaces-controller'
+import * as i18n from '../../src/shared/i18n'
 import { getNativeUpdatePresentation } from '../../src/shared/updates/native-update-presentation'
 import { projectProfileSpaces } from '../../src/shared/profiles/space-projection'
 
@@ -231,6 +232,7 @@ test('application Window menu exposes both Space commands through the same dispa
         ...contracts.getShortcut(id), accelerator: contracts.getDefaultShortcutAccelerator(id, 'darwin'),
       })) }
       if (name.endsWith('/browser-shortcuts')) return { runBrowserShortcut: (id: string) => invoked.push(id) }
+      if (name === '@shared/i18n') return i18n
       if (name.endsWith('/native-update-presentation')) return { getNativeUpdatePresentation }
       return {}
     },
