@@ -1,4 +1,5 @@
-import { normalizeLocalePreference, t, type LocalePreference } from '@shared/i18n'
+import { doesChromiumLocaleNeedRelaunch } from '@main/lib/startup-locale'
+import { getRadiusLocale, normalizeLocalePreference, t, type LocalePreference } from '@shared/i18n'
 import type { NativeSettingsInfoRowSnapshot, NativeSettingsMenuOptionSnapshot } from '@shared/settings/types'
 import type { BrowserShellUpdateState } from '@shared/updates/contracts'
 import { WRECKING_BALL_UPDATE_CHANNEL } from '@shared/updates/channels'
@@ -11,7 +12,10 @@ const UPDATE_CHANNEL_DESCRIPTIONS: Record<string, string> = {
   [WRECKING_BALL_UPDATE_CHANNEL]: 'Experimental builds from the wrecking-ball branch. Expect breakage.',
 }
 
-function buildLanguageRow(selectedPreference: LocalePreference): NativeSettingsInfoRowSnapshot {
+function buildLanguageRow(
+  selectedPreference: LocalePreference,
+  chromiumLanguageNeedsRelaunch = false,
+): NativeSettingsInfoRowSnapshot {
   const options: Array<{ id: LocalePreference; label: string }> = [
     { id: 'en', label: t('settings.general.languageEnglish') },
     { id: 'zh-CN', label: t('settings.general.languageChineseSimplified') },
@@ -31,6 +35,9 @@ function buildLanguageRow(selectedPreference: LocalePreference): NativeSettingsI
   return {
     id: 'language',
     label: t('settings.general.language'),
+    ...(chromiumLanguageNeedsRelaunch
+      ? { description: t('settings.general.languageRelaunchDescription') }
+      : {}),
     value: selectedLabel,
     menuOptions,
   }
@@ -44,6 +51,7 @@ export function buildGeneralSettingsRows(preferences: Pick<NativeSettingsPrefere
   openAtLogin: boolean
   loginSupported: boolean
   updateChannels: Array<{ id: string; label: string }>
+  chromiumLanguageNeedsRelaunch?: boolean
 }): NativeSettingsInfoRowSnapshot[] {
   const selectedLanguage = normalizeLocalePreference(preferences.language)
   const toggle = (id: string, label: string, key: 'keepMacAwake' | 'warnBeforeQuitting' | 'updateAutomatically' | 'spaceSwipeHaptics' | 'fitPdfsInSplitView', description?: string): NativeSettingsInfoRowSnapshot => ({
@@ -58,7 +66,10 @@ export function buildGeneralSettingsRows(preferences: Pick<NativeSettingsPrefere
         actionPayload: { type: 'set-update-channel', channel: id } })) }, updates),
     { ...toggle('update-automatically', 'Update automatically', 'updateAutomatically', 'Restart Radius to install updates while your Mac is idle.'), enabled: updates.updateChecksEnabled },
     { id: 'general-startup', label: '', kind: 'section-header' },
-    buildLanguageRow(selectedLanguage),
+    buildLanguageRow(
+      selectedLanguage,
+      runtime.chromiumLanguageNeedsRelaunch ?? doesChromiumLocaleNeedRelaunch(getRadiusLocale()),
+    ),
     { id: 'open-at-login', label: 'Open at Login', kind: 'checkbox', checkboxValue: runtime.openAtLogin,
       enabled: runtime.loginSupported, description: runtime.loginSupported ? undefined : 'Available in the installed macOS app.',
       actionPayload: { type: 'update-preference', key: 'openAtLogin', value: !runtime.openAtLogin } },

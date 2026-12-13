@@ -5,6 +5,7 @@ export const en = {
       languageEnglish: 'English',
       languageChineseSimplified: '简体中文',
       languageSystem: 'System',
+      languageRelaunchDescription: 'Relaunch Radius to apply to browser menus and DevTools.',
     },
   },
   appMenu: {
